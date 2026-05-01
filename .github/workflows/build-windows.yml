@@ -1,0 +1,38 @@
+name: Build Windows .exe
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:   # 允许手动触发
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装 PyInstaller
+        run: pip install pyinstaller
+
+      - name: 打包为 .exe
+        run: |
+          pyinstaller `
+            --onefile `
+            --windowed `
+            --name "Python-App-Packager" `
+            --add-data "packager_core.py;." `
+            --hidden-import tkinter `
+            app_packager.py
+
+      - name: 上传 .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: Python-App-Packager-Windows
+          path: dist/Python-App-Packager.exe
